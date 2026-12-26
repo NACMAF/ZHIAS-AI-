@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1018">
+<title>Zhias AI 2.0</title>
+<style>
+:root{--bg:#0d1018;--panel:#171c28;--panel2:#202738;--line:#2b3448;--text:#edf1fb;--muted:#9aa6bd;--accent:#7895ff;--accent2:#a879ff;--user:#273554;--danger:#ff7474}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:#121722}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:18px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:white;font-weight:900}
+.head-actions{display:flex;gap:7px}button{font:inherit;cursor:pointer}header button,.ghost{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 10px}
+#chat{flex:1;overflow:auto;width:100%;max-width:900px;margin:auto;padding:20px 14px 24px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+.welcome{margin:auto;text-align:center;color:var(--muted);max-width:520px;padding:24px 8px}.welcome h1{font-size:27px;color:var(--text);margin:0 0 8px}.welcome p{margin:0}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}.chips button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:18px;padding:9px 12px}
+.msg{display:flex;gap:10px;align-items:flex-start}.msg.user{justify-content:flex-end}.avatar{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:800}
+.bubble{max-width:min(86%,720px);padding:11px 14px;border-radius:15px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}.user .bubble{background:var(--user);border-bottom-right-radius:5px}.bot .bubble{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bubble img.attach{display:block;max-width:min(100%,320px);max-height:280px;object-fit:contain;border-radius:10px;margin:0 0 8px}.bubble img.generated{display:block;width:min(100%,520px);border-radius:12px;margin:8px 0}
+pre{background:#0a0d13;border:1px solid var(--line);padding:12px;border-radius:10px;overflow:auto;white-space:pre;margin:8px 0}code{font-family:ui-monospace,Consolas,monospace;font-size:13px}.code-actions,.image-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.small{font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text)}
+footer{width:100%;max-width:900px;margin:0 auto;padding:8px 12px calc(12px + env(safe-area-inset-bottom));}
+.preview{display:none;align-items:center;gap:9px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.preview img{width:58px;height:58px;object-fit:cover;border-radius:8px}.preview .remove{margin-left:auto}
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 8px 30px #0003}
+textarea#prompt{width:100%;resize:none;max-height:130px;min-height:42px;padding:9px 8px;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.tools button{height:38px;min-width:38px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:0 10px}.tools button.primary{background:var(--accent);border-color:var(--accent);color:white;margin-left:auto;font-weight:700}.tools button:disabled{opacity:.45}
+.hint{text-align:center;color:var(--muted);font-size:11px;padding-top:7px}
+#status{font-size:12px;color:var(--muted);padding:3px 4px;min-height:18px}
+dialog{width:min(460px,94vw);border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:20px}dialog::backdrop{background:#0009}dialog label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}dialog input,dialog textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);font:inherit}dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}dialog button{padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)}dialog button.primary{background:var(--accent);border-color:var(--accent)}
+.hidden{display:none!important}
+@media(max-width:520px){header{padding:0 10px}.brand{font-size:16px}header button{padding:7px 8px;font-size:12px}#chat{padding:16px 10px}.bubble{max-width:91%}.tools button{padding:0 9px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">Z</div>Zhias AI <small style="font-size:10px;color:var(--muted)">2.0</small></div>
+ <div class="head-actions"><button id="newChat">＋ Baru</button><button id="settings">⚙</button></div>
+</header>
+<main id="chat"></main>
+<footer>
+ <div id="status"></div>
+ <div class="preview" id="preview"><img id="previewImg" alt="Pratinjau foto"><span id="previewName">Foto dipilih</span><button class="small remove" id="removePhoto">Hapus ✕</button></div>
+ <div class="composer">
+  <textarea id="prompt" rows="1" placeholder="Tanyakan apa saja kepada Zhias AI..."></textarea>
+  <div class="tools">
+   <button id="gallery" title="Pilih foto">▧ Foto</button>
+   <button id="camera" title="Ambil foto">📷 Kamera</button>
+   <button id="voice" title="Dikte suara">🎙</button>
+   <button id="makeImage" title="Buat gambar">🎨 Gambar</button>
+   <button id="send" class="primary" title="Kirim">➤</button>
+  </div>
+ </div>
+ <div class="hint">Zhias AI dapat keliru. Jangan kirim informasi rahasia.</div>
+ <input id="fileGallery" type="file" accept="image/*" hidden>
+ <input id="fileCamera" type="file" accept="image/*" capture="environment" hidden>
+</footer>
+<dialog id="settingsDialog">
+ <h3 style="margin:0">Pengaturan Zhias AI</h3>
+ <p style="font-size:12px;color:var(--muted)">API Key disimpan di server (.env), bukan di browser.</p>
+ <label>Alamat server backend</label><input id="serverUrl" placeholder="https://alamat-server-anda">
+ <label>System prompt</label><textarea id="systemPrompt" rows="5"></textarea>
+ <div class="actions"><button id="closeSettings">Tutup</button><button class="primary" id="saveSettings">Simpan</button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat'), promptBox=$('prompt');
+let selectedFile=null, busy=false, aborter=null;
+let settings=JSON.parse(localStorage.getItem('zhias_ui_cfg')||'{}');
+const DEFAULT_SYS='Kamu adalah Zhias AI, asisten yang cerdas, ramah, jujur, dan menjawab dalam bahasa pengguna (utamanya Bahasa Indonesia). Jelaskan dengan jelas dan jangan mengarang.';
+$('serverUrl').value=settings.serverUrl||location.origin;
+$('systemPrompt').value=settings.systemPrompt||DEFAULT_SYS;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatText(s){
+ let out=esc(s);
+ out=out.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g,(_,lang,code)=>`<pre><code>${code}</code></pre>`);
+ out=out.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+ return out;
+}
+function welcome(){
+ chat.innerHTML=`<div class="welcome"><h1>Halo, saya Zhias AI 👋</h1><p>Ada yang bisa saya bantu hari ini?</p><div class="chips"><button data-q="Jelaskan apa itu kecerdasan buatan">Jelaskan AI</button><button data-q="Buatkan kode HTML sederhana">Buat kode HTML</button><button data-q="Beri saya ide kreatif">Ide kreatif</button></div></div>`;
+ chat.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{promptBox.value=b.dataset.q;sendMessage();});
+}
+function addMessage(role,text,photoUrl=null){
+ const row=document.createElement('div');row.className='msg '+role;
+ const bubble=document.createElement('div');bubble.className='bubble';
+ if(role==='bot'){const av=document.createElement('div');av.className='avatar';av.textContent='Z';row.append(av);}
+ if(photoUrl){const im=document.createElement('img');im.className='attach';im.src=photoUrl;im.alt='Foto yang dikirim';bubble.append(im);}
+ if(text){const body=document.createElement('div');body.innerHTML=role==='bot'?formatText(text):esc(text);bubble.append(body);}
+ row.append(bubble);chat.append(row);chat.scrollTop=chat.scrollHeight;return bubble;
+}
+function showPreview(file){
+ selectedFile=file;$('preview').style.display='flex';$('previewName').textContent=file.name||'Foto kamera';
+ const url=URL.createObjectURL(file);$('previewImg').src=url;
+}
+function clearPhoto(){selectedFile=null;$('fileGallery').value='';$('fileCamera').value='';$('preview').style.display='none';$('previewImg').removeAttribute('src');}
+$('gallery').onclick=()=>$('fileGallery').click();$('camera').onclick=()=>$('fileCamera').click();
+$('fileGallery').onchange=e=>{if(e.target.files[0])showPreview(e.target.files[0]);};
+$('fileCamera').onchange=e=>{if(e.target.files[0])showPreview(e.target.files[0]);};
+$('removePhoto').onclick=clearPhoto;
+function getServer(){return (settings.serverUrl||location.origin).replace(/\/+$/,'');}
+async function sendMessage(){
+ const text=promptBox.value.trim();if((!text&&!selectedFile)||busy)return;
+ const photo=selectedFile;
+ if(photo&&photo.size>8*1024*1024){$('status').textContent='Ukuran foto maksimal 8 MB.';return;}
+ const photoUrl=photo?URL.createObjectURL(photo):null;
+ addMessage('user',text,photoUrl);promptBox.value='';promptBox.style.height='auto';clearPhoto();
+ const botBubble=addMessage('bot','');botBubble.textContent='Sedang berpikir…';setBusy(true);$('status').textContent='Menghubungi server…';
+ aborter=new AbortController();
+ try{
+  const fd=new FormData();fd.append('message',text);if(photo)fd.append('image',photo,photo.name||'photo.jpg');fd.append('systemPrompt',settings.systemPrompt||DEFAULT_SYS);
+  const response=await fetch(getServer()+'/api/chat',{method:'POST',body:fd,signal:aborter.signal});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Server error');
+  botBubble.innerHTML=formatText(data.reply||'Tidak ada jawaban.');
+ }catch(err){botBubble.textContent=err.name==='AbortError'?'Proses dibatalkan':'⚠️ '+err.message;}
+ finally{setBusy(false);aborter=null;$('status').textContent='';chat.scrollTop=chat.scrollHeight;}
+}
+function setBusy(v){busy=v;$('send').disabled=v;$('makeImage').disabled=v;$('send').textContent=v?'…':'➤';}
+$('send').onclick=sendMessage;
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,130)+'px';});
+$('newChat').onclick=()=>{if(busy&&aborter)aborter.abort();chat.innerHTML='';welcome();};
+$('settings').onclick=()=>{$('serverUrl').value=settings.serverUrl||location.origin;$('systemPrompt').value=settings.systemPrompt||DEFAULT_SYS;$('settingsDialog').showModal();};
+$('closeSettings').onclick=()=>$('settingsDialog').close();
+$('saveSettings').onclick=()=>{settings={serverUrl:$('serverUrl').value.trim(),systemPrompt:$('systemPrompt').value.trim()||DEFAULT_SYS};localStorage.setItem('zhias_ui_cfg',JSON.stringify(settings));$('settingsDialog').close();};
+$('makeImage').onclick=generateImage;
+async function generateImage(){
+ const prompt=promptBox.value.trim();if(!prompt||busy){$('status').textContent='Tulis deskripsi gambar dulu.';return;}
+ addMessage('user','🎨 Buat gambar: '+prompt);promptBox.value='';setBusy(true);$('status').textContent='Sedang membuat gambar…';
+ const bubble=addMessage('bot','Gambar sedang dibuat…');aborter=new AbortController();
+ try{
+  const r=await fetch(getServer()+'/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:aborter.signal});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||'Gagal membuat gambar');
+  const img=document.createElement('img');img.className='generated';img.src='data:image/png;base64,'+d.image;img.alt=prompt;bubble.textContent='';bubble.append(img);
+  const actions=document.createElement('div');actions.className='image-actions';
+  const dl=document.createElement('a');dl.href=img.src;dl.download='zhias-ai-image.png';dl.className='small';dl.textContent='⬇ Simpan gambar';actions.append(dl);bubble.append(actions);
+ }catch(e){bubble.textContent=e.name==='AbortError'?'Proses dibatalkan':'⚠️ '+e.message;}
+ finally{setBusy(false);aborter=null;$('status').textContent='';}
+}
+$('voice').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('status').textContent='Dikte suara belum didukung browser ini.';return;}
+ const rec=new SR();rec.lang='id-ID';rec.interimResults=false;rec.onresult=e=>{promptBox.value+=(promptBox.value?' ':'')+e.results[0][0].transcript;};rec.onerror=()=>{$('status').textContent='Mikrofon tidak tersedia atau izin ditolak.';};rec.start();$('status').textContent='Mendengarkan…';
+};
+chat.addEventListener('click',async e=>{
+ const pre=e.target.closest('pre');if(!pre)return;
+ const code=pre.querySelector('code')?.innerText||'';try{await navigator.clipboard.writeText(code);$('status').textContent='Kode disalin.';}catch{$('status').textContent='Gagal menyalin kode.';}
+});
+welcome();
+</script>
+</body>
+</html>
